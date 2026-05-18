@@ -1,0 +1,2 @@
+[deploy]
+startCommand = "gunicorn jain_engine_v2:app --bind 0.0.0.0:$PORT"
