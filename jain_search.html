@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jain Contacts - Search</title>
+<style>
+:root{
+  --bg:#0a0a0f;--sur:#111118;--sur2:#1a1a24;
+  --bdr:#2a2a3a;--bdr2:#3a3a50;
+  --acc:#f5a623;--acc2:#ffc96b;--aglow:rgba(245,166,35,0.15);
+  --txt:#f0eff8;--txt2:#9896b0;--txt3:#5e5c78;
+  --grn:#3ddba0;--red:#f56565;--blue:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(245,166,35,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(245,166,35,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 20px 60px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--bdr);margin-bottom:22px;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.lmark{width:36px;height:36px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#1a0e00}
+.ltxt{font-size:17px;font-weight:700}
+.lsub{font-size:11px;color:var(--txt3);margin-top:1px}
+.hstats{display:flex;gap:18px}
+.hs{text-align:right}
+.hs-n{font-size:20px;font-weight:700;color:var(--acc2);font-family:monospace}
+.hs-l{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em}
+.cfg{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:16px 18px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.cfg.hide{display:none}
+.cg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:180px}
+.cl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.1em}
+input,select{background:var(--bg);border:1px solid var(--bdr2);border-radius:8px;color:var(--txt);font-size:13px;padding:8px 11px;outline:none;transition:border-color .2s;width:100%;height:36px;font-family:inherit}
+input:focus,select:focus{border-color:var(--acc)}
+select option{background:var(--sur2)}
+.cbtn{background:var(--acc);color:#1a0e00;border:none;border-radius:8px;padding:0 18px;font-size:13px;font-weight:700;cursor:pointer;height:36px}
+.cbtn:hover{opacity:.85}
+.connbar{display:none;align-items:center;gap:8px;padding:9px 14px;background:rgba(61,219,160,.07);border:1px solid rgba(61,219,160,.2);border-radius:8px;margin-bottom:14px;font-size:12px;color:var(--grn)}
+.connbar.on{display:flex}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn)}
+.chg{margin-left:auto;font-size:11px;color:var(--txt3);cursor:pointer;text-decoration:underline}
+.sbox{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:18px;margin-bottom:14px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em}
+.qf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.qc{font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--bdr2);color:var(--txt2);cursor:pointer;background:transparent;transition:all .15s}
+.qc.on{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+.sa{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bsrch{background:var(--acc);color:#1a0e00;border:none;border-radius:8px;padding:9px 24px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px}
+.bsrch:hover{opacity:.88}
+.bsec{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:8px;padding:9px 16px;font-size:13px;cursor:pointer}
+.bsec:hover{background:var(--sur2)}
+.bgrn{background:transparent;color:var(--grn);border:1px solid rgba(61,219,160,.3);border-radius:8px;padding:9px 16px;font-size:13px;cursor:pointer}
+.bgrn:hover{background:rgba(61,219,160,.07)}
+.rc{font-size:12px;color:var(--txt3);margin-left:6px}
+.selbar{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--sur);border:1px solid var(--bdr2);border-radius:10px;margin-bottom:12px;flex-wrap:wrap}
+.selbar.on{display:flex}
+.sellbl{font-size:12px;color:var(--txt2);flex:1}
+.sellbl b{color:var(--acc2)}
+.bsel{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:7px;padding:6px 12px;font-size:11px;cursor:pointer}
+.bsel:hover{background:var(--sur2)}
+.bexport-sel{background:var(--acc);color:#1a0e00;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.bclrsel{background:transparent;color:var(--txt3);border:none;font-size:11px;cursor:pointer;padding:4px}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+.rg{display:flex;flex-direction:column;gap:7px}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:var(--bdr2)}
+.card.sel{border-color:var(--acc);background:rgba(245,166,35,.04)}
+.crow{display:grid;grid-template-columns:30px 42px 1fr auto;gap:10px;align-items:center;padding:12px 15px;cursor:pointer}
+.chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--bdr2);background:transparent;cursor:pointer;appearance:none;-webkit-appearance:none;transition:all .15s;flex-shrink:0}
+.chk:checked{background:var(--acc);border-color:var(--acc)}
+.chk:checked::after{content:'';display:block;width:4px;height:8px;border:2px solid #1a0e00;border-top:none;border-left:none;transform:rotate(45deg) translate(1px,-1px);margin:1px auto}
+.av{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;background:rgba(245,166,35,.15);color:var(--acc2)}
+.cm{min-width:0}
+.cn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.ct{font-size:12px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.cp{display:flex;gap:5px;flex-wrap:wrap}
+.pi{font-size:10px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.pa{background:rgba(245,166,35,.12);color:var(--acc2)}
+.pg{background:rgba(255,255,255,.06);color:var(--txt3)}
+.pb{background:rgba(96,165,250,.1);color:var(--blue)}
+.pe{background:rgba(61,219,160,.1);color:var(--grn)}
+.cr2{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.sr{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--bdr)}
+.sh{border-color:var(--grn);color:var(--grn)}
+.sm{border-color:var(--acc);color:var(--acc2)}
+.sl{border-color:var(--txt3);color:var(--txt3)}
+.eb{font-size:10px;padding:2px 6px;border-radius:4px}
+.ye{background:rgba(61,219,160,.1);color:var(--grn)}
+.ye2{background:rgba(245,166,35,.1);color:var(--acc2)}
+.ne{background:rgba(255,255,255,.04);color:var(--txt3)}
+.det{display:none;padding:0 15px 0 97px;border-top:1px solid var(--bdr)}
+.det.on{display:block}
+.det-inner{padding:12px 0 14px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:10px}
+.dk{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.dv{font-size:12px;color:var(--txt2);word-break:break-all}
+.da{color:var(--acc2);text-decoration:none}
+.da:hover{text-decoration:underline}
+.pag{display:flex;justify-content:center;gap:6px;margin-top:16px;flex-wrap:wrap}
+.pp{background:var(--sur);border:1px solid var(--bdr);border-radius:7px;color:var(--txt2);font-size:12px;padding:6px 13px;cursor:pointer;transition:all .15s}
+.pp:hover,.pp.on{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+.pp:disabled{opacity:.3;cursor:default}
+.empty{text-align:center;padding:50px 20px;color:var(--txt3);font-size:13px}
+.spin{width:20px;height:20px;border:2px solid var(--bdr2);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:rgba(245,101,101,.08);border:1px solid rgba(245,101,101,.2);border-radius:8px;padding:12px;color:var(--red);font-size:12px;margin-bottom:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--sur2);border:1px solid var(--bdr2);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--txt);z-index:200;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.grn{border-color:rgba(61,219,160,.4);color:var(--grn)}
+.toast.hide{opacity:0}
+@media(max-width:580px){.sg{grid-template-columns:1fr 1fr}.crow{grid-template-columns:24px 36px 1fr auto;gap:8px}.hstats{display:none}.det{padding-left:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+  <div class="logo">
+    <div class="lmark">J</div>
+    <div><div class="ltxt">Jain Contacts</div><div class="lsub">164,873 community members</div></div>
+  </div>
+  <div class="hstats">
+    <div class="hs"><div class="hs-n" id="tc">-</div><div class="hs-l">total</div></div>
+    <div class="hs"><div class="hs-n" id="ec">-</div><div class="hs-l">with email</div></div>
+    <div class="hs"><div class="hs-n" id="mc">-</div><div class="hs-l">with mobile</div></div>
+  </div>
+</div>
+
+<div id="err-box" class="err" style="display:none"></div>
+
+<div class="cfg" id="cfg">
+  <div class="cg"><div class="cl">Supabase Project URL</div><input id="sb-url" placeholder="https://xxxx.supabase.co"/></div>
+  <div class="cg"><div class="cl">Anon or Service Key</div><input id="sb-key" type="password" placeholder="eyJhbGci..."/></div>
+  <button class="cbtn" onclick="connect()">Connect</button>
+</div>
+<div class="connbar" id="connbar">
+  <div class="dot"></div><span id="conn-lbl">Connected</span>
+  <span class="chg" onclick="showCfg()">change</span>
+</div>
+
+<div class="sbox">
+  <div class="sg">
+    <div class="fg"><div class="fl">Name</div><input id="f-name" placeholder="e.g. Suresh Jain"/></div>
+    <div class="fg"><div class="fl">City</div><input id="f-city" placeholder="e.g. Mumbai, Jaipur"/></div>
+    <div class="fg"><div class="fl">State</div><input id="f-state" placeholder="e.g. Maharashtra, Rajasthan"/></div>
+    <div class="fg"><div class="fl">Company</div><input id="f-company" placeholder="e.g. Infosys"/></div>
+    <div class="fg"><div class="fl">Email contains</div><input id="f-email" placeholder="e.g. gmail.com"/></div>
+    <div class="fg"><div class="fl">Mobile</div><input id="f-mobile" placeholder="e.g. 9876"/></div>
+    <div class="fg"><div class="fl">Has</div>
+      <select id="f-has">
+        <option value="">Any</option>
+        <option value="email">Email</option>
+        <option value="mobile">Mobile</option>
+        <option value="both">Email + Mobile</option>
+        <option value="company">Company data</option>
+      </select>
+    </div>
+    <div class="fg"><div class="fl">Source file</div>
+      <select id="f-source">
+        <option value="">All sources</option>
+        <option value="JAIN DATA.xlsx">JAIN DATA.xlsx</option>
+        <option value="jain2.xlsx">jain2.xlsx</option>
+        <option value="jain4.xlsx">jain4.xlsx</option>
+        <option value="jain database (1).xlsx">jain database.xlsx</option>
+      </select>
+    </div>
+  </div>
+  <div class="qf">
+    <button class="qc" data-q="email" onclick="qf(this)">Email Ready</button>
+    <button class="qc" data-q="mobile" onclick="qf(this)">WhatsApp Ready</button>
+    <button class="qc" data-q="both" onclick="qf(this)">Email + Mobile</button>
+    <button class="qc" data-q="company" onclick="qf(this)">Professionals</button>
+    <button class="qc" data-q="delhi" onclick="qf(this)">Delhi</button>
+    <button class="qc" data-q="mumbai" onclick="qf(this)">Mumbai</button>
+    <button class="qc" data-q="rajasthan" onclick="qf(this)">Rajasthan</button>
+    <button class="qc" data-q="gujarat" onclick="qf(this)">Gujarat</button>
+  </div>
+  <div class="sa">
+    <button class="bsrch" onclick="search(1)">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="6.5" r="5"/><path d="M11 11l3 3"/></svg>
+      Search
+    </button>
+    <button class="bsec" onclick="clearAll()">Clear</button>
+    <span class="rc" id="rc"></span>
+    <button class="bgrn" id="btn-exp" onclick="exportCSV()" style="display:none">Export CSV</button>
+  </div>
+</div>
+
+<div class="selbar" id="selbar">
+  <div class="sellbl"><b id="selcnt">0</b> selected</div>
+  <button class="bsel" onclick="selAll()">Select all on page</button>
+  <button class="bclrsel" onclick="clearSel()">Clear</button>
+  <button class="bexport-sel" onclick="exportSelected()">Export Selected CSV</button>
+</div>
+
+<div class="rh" id="rh" style="display:none">
+  <span id="rl">results</span><span>sorted by completeness</span>
+</div>
+<div class="rg" id="rg">
+  <div class="empty">Connect Supabase above, then search your Jain contacts</div>
+</div>
+<div class="pag" id="pag"></div>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+var CFG={url:'',key:''};
+var page=1,results=[],selected=new Set();
+var PS=25;
+
+function sbUrl(t){return CFG.url+'/rest/v1/'+t}
+function sbH(x){var h={'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json'};if(x)Object.assign(h,x);return h}
+
+async function sbGet(table,params,range){
+  var url=sbUrl(table)+'?'+params;
+  var from=range?range[0]:0;
+  var to=range?range[1]:24;
+  var h=sbH({'Prefer':'count=exact','Range':from+'-'+to,'Range-Unit':'items'});
+  var r=await fetch(url,{headers:h});
+  if(!r.ok){var t=await r.text();throw new Error(r.status+' '+t.slice(0,200))}
+  var d=await r.json();
+  var cr=r.headers.get('Content-Range');
+  var total=null;if(cr){var m=cr.match(/\/(\d+)/);if(m)total=parseInt(m[1])}
+  return{data:d,total:total}
+}
+
+async function sbCount(table,filter){
+  var url=sbUrl(table)+'?select=id'+(filter?'&'+filter:'');
+  var r=await fetch(url,{headers:sbH({'Prefer':'count=exact','Range':'0-0','Range-Unit':'items','Accept':'application/json'})});
+  var cr=r.headers.get('Content-Range');
+  if(cr){var m=cr.match(/\/(\d+)/);if(m)return parseInt(m[1])}
+  // fallback: count from array
+  try{var d=await r.json();if(Array.isArray(d))return d.length}catch(e){}
+  return 0;
+}
+
+async function connect(){
+  var url=document.getElementById('sb-url').value.trim().replace(/\/$/,'');
+  var key=document.getElementById('sb-key').value.trim();
+  if(!url||!key){showErr('Enter both URL and key');return}
+  CFG={url:url,key:key};
+  // test connection
+  try{
+    var r=await fetch(url+'/rest/v1/jain_contacts?select=id&limit=1',{
+      headers:{'apikey':key,'Authorization':'Bearer '+key,'Accept':'application/json'}
+    });
+    if(!r.ok){
+      var t=await r.text();
+      showErr('Connection failed ('+r.status+'): '+t.slice(0,200));return;
+    }
+  }catch(e){showErr('Cannot reach Supabase: '+e.message);return}
+  localStorage.setItem('jain_url',url);localStorage.setItem('jain_key',key);
+  document.getElementById('cfg').classList.add('hide');
+  document.getElementById('connbar').classList.add('on');
+  document.getElementById('conn-lbl').textContent='Connected: '+url.replace('https://','').split('.')[0]+'.supabase.co';
+  hideErr();loadStats();
+}
+function showCfg(){document.getElementById('cfg').classList.remove('hide');document.getElementById('connbar').classList.remove('on')}
+
+async function loadStats(){
+  try{
+    var t=await sbCount('jain_contacts','');
+    document.getElementById('tc').textContent=t.toLocaleString();
+    var e=await sbCount('jain_contacts','has_email=eq.true');
+    document.getElementById('ec').textContent=e.toLocaleString();
+    var m2=await sbCount('jain_contacts','has_mobile=eq.true');
+    document.getElementById('mc').textContent=m2.toLocaleString();
+  }catch(e){showErr('Stats: '+e.message)}
+}
+
+function v(id){return document.getElementById(id).value.trim()}
+
+async function search(p){
+  if(!CFG.url){showErr('Connect Supabase first');return}
+  page=p||1;
+  document.getElementById('rg').innerHTML='<div class="empty"><div class="spin"></div>Searching...</div>';
+  document.getElementById('pag').innerHTML='';
+  document.getElementById('rh').style.display='none';
+  clearSel();hideErr();
+
+  var sel='id,name,mobile,email,city,state,company,salary,work_experience,level,address,pincode,source_file,has_email,has_mobile,has_company,completeness';
+  var params=['select='+encodeURIComponent(sel)];
+
+  var name=v('f-name');var city=v('f-city');var state=v('f-state');
+  var company=v('f-company');var email=v('f-email');var mobile=v('f-mobile');
+  var hasFilter=v('f-has');var source=v('f-source');
+
+  if(name)    params.push('name=ilike.*'+encodeURIComponent(name)+'*');
+  if(city)    params.push('city=ilike.*'+encodeURIComponent(city)+'*');
+  if(state)   params.push('state=ilike.*'+encodeURIComponent(state)+'*');
+  if(company) params.push('company=ilike.*'+encodeURIComponent(company)+'*');
+  if(email)   params.push('email=ilike.*'+encodeURIComponent(email)+'*');
+  if(mobile)  params.push('mobile=ilike.*'+encodeURIComponent(mobile)+'*');
+  if(source)  params.push('source_file=eq.'+encodeURIComponent(source));
+  if(hasFilter==='email')   params.push('has_email=eq.true');
+  if(hasFilter==='mobile')  params.push('has_mobile=eq.true');
+  if(hasFilter==='both')    {params.push('has_email=eq.true');params.push('has_mobile=eq.true')}
+  if(hasFilter==='company') params.push('has_company=eq.true');
+  params.push('order=completeness.desc.nullslast');
+
+  var from=(page-1)*PS,to=from+PS-1;
+  try{
+    var res=await sbGet('jain_contacts',params.join('&'),[from,to]);
+    results=res.data||[];render(results,res.total||0);
+  }catch(e){
+    document.getElementById('rg').innerHTML='<div class="empty">Error: '+e.message+'</div>';
+    showErr(e.message);
+  }
+}
+
+function ini(n){if(!n)return'J';var p=n.trim().split(/\s+/);return(p[0][0]+(p[1]?p[1][0]:'')).toUpperCase()}
+
+function render(rows,total){
+  var grid=document.getElementById('rg');
+  if(!rows.length){
+    grid.innerHTML='<div class="empty">No contacts found.</div>';
+    document.getElementById('rc').textContent='0';
+    document.getElementById('rh').style.display='none';
+    document.getElementById('btn-exp').style.display='none';
+    return;
+  }
+  document.getElementById('rc').textContent=total.toLocaleString()+' total';
+  document.getElementById('rl').textContent='showing '+((page-1)*PS+1)+'-'+Math.min(page*PS,total)+' of '+total.toLocaleString();
+  document.getElementById('rh').style.display='flex';
+  document.getElementById('btn-exp').style.display='block';
+
+  grid.innerHTML=rows.map(function(c,i){
+    var sc=c.completeness>=70?'sh':c.completeness>=40?'sm':'sl';
+    var loc=[c.city,c.state].filter(Boolean).join(', ');
+    var isSel=selected.has(c.id);
+    return '<div class="card'+(isSel?' sel':'')+'" id="card-'+c.id+'">'+
+      '<div class="crow" onclick="cardClick(event,\''+c.id+'\','+i+')">'+
+        '<input type="checkbox" class="chk" id="chk-'+c.id+'"'+(isSel?' checked':'')+' onclick="toggleSel(event,\''+c.id+'\')"/>'+
+        '<div class="av">'+ini(c.name)+'</div>'+
+        '<div class="cm">'+
+          '<div class="cn">'+(c.name||'-')+'</div>'+
+          '<div class="ct">'+(c.company||'')+(loc?' &middot; '+loc:'')+'</div>'+
+          '<div class="cp">'+
+            (c.has_email?'<span class="pi pe">email</span>':'')+
+            (c.has_mobile?'<span class="pi pa">mobile</span>':'')+
+            (c.work_experience?'<span class="pi pg">'+c.work_experience.slice(0,18)+'</span>':'')+
+            (c.salary?'<span class="pi pb">'+c.salary.slice(0,20)+'</span>':'')+
+          '</div>'+
+        '</div>'+
+        '<div class="cr2">'+
+          '<div class="sr '+sc+'">'+(c.completeness||0)+'</div>'+
+          (c.has_email&&c.has_mobile?'<div class="eb ye2">both</div>':
+           c.has_email?'<div class="eb ye">email</div>':
+           c.has_mobile?'<div class="eb ye2">mobile</div>':
+           '<div class="eb ne">basic</div>')+
+        '</div>'+
+      '</div>'+
+      '<div class="det" id="det-'+i+'">'+
+        '<div class="det-inner">'+
+          '<div class="dg">'+
+            (c.mobile?'<div><div class="dk">Mobile</div><div class="dv"><a class="da" href="tel:'+c.mobile+'">'+c.mobile+'</a></div></div>':'')+
+            (c.email?'<div><div class="dk">Email</div><div class="dv"><a class="da" href="mailto:'+c.email+'">'+c.email+'</a></div></div>':'')+
+            (c.city?'<div><div class="dk">City</div><div class="dv">'+c.city+(c.pincode?' - '+c.pincode:'')+'</div></div>':'')+
+            (c.state?'<div><div class="dk">State</div><div class="dv">'+c.state+'</div></div>':'')+
+            (c.company?'<div><div class="dk">Company</div><div class="dv">'+c.company+'</div></div>':'')+
+            (c.salary?'<div><div class="dk">Salary</div><div class="dv">'+c.salary+'</div></div>':'')+
+            (c.work_experience?'<div><div class="dk">Experience</div><div class="dv">'+c.work_experience+'</div></div>':'')+
+            (c.level?'<div><div class="dk">Level</div><div class="dv">'+c.level+'</div></div>':'')+
+            (c.source_file?'<div><div class="dk">Source</div><div class="dv">'+c.source_file+'</div></div>':'')+
+          '</div>'+
+          (c.address?'<div style="font-size:12px;color:var(--txt3);margin-top:6px">'+c.address+'</div>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  var tp=Math.ceil(total/PS);
+  if(tp>1){
+    var h='<button class="pp" onclick="search('+(page-1)+')" '+(page===1?'disabled':'')+'>Prev</button>';
+    var s=Math.max(1,page-2),e=Math.min(tp,s+4);
+    for(var x=s;x<=e;x++)h+='<button class="pp'+(x===page?' on':'')+'" onclick="search('+x+')">'+x+'</button>';
+    if(e<tp)h+='<span style="color:var(--txt3);padding:0 4px">...</span><button class="pp" onclick="search('+tp+')">'+tp+'</button>';
+    h+='<button class="pp" onclick="search('+(page+1)+')" '+(page===tp?'disabled':'')+'>Next</button>';
+    document.getElementById('pag').innerHTML=h;
+  }
+}
+
+function cardClick(e,id,idx){
+  if(e.target.classList.contains('chk'))return;
+  var d=document.getElementById('det-'+idx);if(d)d.classList.toggle('on');
+}
+function toggleSel(e,id){
+  e.stopPropagation();
+  var chk=document.getElementById('chk-'+id);
+  var card=document.getElementById('card-'+id);
+  if(chk.checked){selected.add(id);if(card)card.classList.add('sel')}
+  else{selected.delete(id);if(card)card.classList.remove('sel')}
+  updSelBar();
+}
+function selAll(){results.forEach(function(c){selected.add(c.id);var k=document.getElementById('chk-'+c.id);var d=document.getElementById('card-'+c.id);if(k)k.checked=true;if(d)d.classList.add('sel')});updSelBar()}
+function clearSel(){selected.forEach(function(id){var k=document.getElementById('chk-'+id);var d=document.getElementById('card-'+id);if(k)k.checked=false;if(d)d.classList.remove('sel')});selected.clear();updSelBar()}
+function updSelBar(){document.getElementById('selcnt').textContent=selected.size;document.getElementById('selbar').classList.toggle('on',selected.size>0)}
+
+function qf(btn){
+  document.querySelectorAll('.qc').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');clrFields();
+  var q=btn.dataset.q;
+  if(q==='email')   document.getElementById('f-has').value='email';
+  else if(q==='mobile')  document.getElementById('f-has').value='mobile';
+  else if(q==='both')    document.getElementById('f-has').value='both';
+  else if(q==='company') document.getElementById('f-has').value='company';
+  else if(q==='delhi')   document.getElementById('f-city').value='Delhi';
+  else if(q==='mumbai')  document.getElementById('f-city').value='Mumbai';
+  else if(q==='rajasthan') document.getElementById('f-state').value='RAJASTHAN';
+  else if(q==='gujarat')   document.getElementById('f-state').value='GUJARAT';
+  search(1);
+}
+
+function clrFields(){
+  ['f-name','f-city','f-state','f-company','f-email','f-mobile'].forEach(function(id){document.getElementById(id).value=''});
+  ['f-has','f-source'].forEach(function(id){document.getElementById(id).value=''});
+}
+function clearAll(){
+  clrFields();
+  document.querySelectorAll('.qc').forEach(function(b){b.classList.remove('on')});
+  document.getElementById('rg').innerHTML='<div class="empty">Search your Jain contacts above</div>';
+  document.getElementById('rh').style.display='none';
+  document.getElementById('rc').textContent='';
+  document.getElementById('pag').innerHTML='';
+  document.getElementById('btn-exp').style.display='none';
+  clearSel();
+}
+
+function toCSV(rows){
+  var h=['name','mobile','email','city','state','address','company','salary','work_experience','level','source_file'];
+  var lines=rows.map(function(c){
+    return[c.name||'',c.mobile||'',c.email||'',c.city||'',c.state||'',c.address||'',c.company||'',c.salary||'',c.work_experience||'',c.level||'',c.source_file||'']
+    .map(function(v){return'"'+String(v).replace(/"/g,'""')+'"'}).join(',')
+  });
+  return[h.join(',')].concat(lines).join('\n');
+}
+function download(csv,name){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=name;a.click();
+}
+function exportCSV(){if(results.length)download(toCSV(results),'jain_contacts_'+new Date().toISOString().slice(0,10)+'.csv')}
+function exportSelected(){
+  var sel=results.filter(function(c){return selected.has(c.id)});
+  if(sel.length)download(toCSV(sel),'jain_selected_'+new Date().toISOString().slice(0,10)+'.csv');
+}
+
+function showToast(m,c){var t=document.getElementById('toast');t.textContent=m;t.className='toast'+(c?' '+c:'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.add('hide')},2500)}
+function showErr(m){var b=document.getElementById('err-box');b.textContent=m;b.style.display='block'}
+function hideErr(){document.getElementById('err-box').style.display='none'}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&CFG.url&&document.activeElement.tagName!=='SELECT')search(1)
+});
+window.addEventListener('load',function(){
+  var url=localStorage.getItem('jain_url');var key=localStorage.getItem('jain_key');
+  if(url&&key){document.getElementById('sb-url').value=url;document.getElementById('sb-key').value=key;connect()}
+});
+</script>
+</body>
+</html>

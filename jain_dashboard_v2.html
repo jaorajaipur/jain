@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Jain Campaign Dashboard v2</title>
+<style>
+:root{
+  --bg:#0a0a0f;--sur:#111118;--sur2:#1a1a24;
+  --bdr:#2a2a3a;--bdr2:#3a3a50;
+  --acc:#f5a623;--acc2:#ffc96b;--aglow:rgba(245,166,35,0.15);
+  --txt:#f0eff8;--txt2:#9896b0;--txt3:#5e5c78;
+  --grn:#3ddba0;--red:#f56565;--blue:#60a5fa;--pur:#a89dff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(245,166,35,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(245,166,35,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 20px 60px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--bdr);margin-bottom:22px;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.lmark{width:34px;height:34px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#1a0e00}
+.ltxt{font-size:17px;font-weight:700}.lsub{font-size:11px;color:var(--txt3);margin-top:1px}
+.nav-pills{display:flex;gap:7px;flex-wrap:wrap}
+.npill{background:transparent;border:1px solid var(--bdr2);border-radius:20px;color:var(--txt2);font-size:12px;padding:5px 13px;cursor:pointer;text-decoration:none;transition:all .15s}
+.npill:hover,.npill.active{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+input,select{background:var(--bg);border:1px solid var(--bdr2);border-radius:8px;color:var(--txt);font-size:13px;padding:8px 11px;outline:none;transition:border-color .2s;width:100%;font-family:inherit;height:36px}
+input:focus,select:focus{border-color:var(--acc)}
+.cbtn{background:var(--acc);color:#1a0e00;border:none;border-radius:8px;padding:0 18px;font-size:13px;font-weight:700;cursor:pointer;height:36px;white-space:nowrap}
+.cbtn:hover{opacity:.85}
+.cbtn-sec{background:var(--sur2);color:var(--txt2);border:1px solid var(--bdr2);border-radius:8px;padding:0 14px;font-size:12px;cursor:pointer;height:36px;white-space:nowrap}
+.cbtn-sec:hover{background:var(--bdr)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--sur2);border:1px solid var(--bdr2);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--txt);z-index:200;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.grn{border-color:rgba(61,219,160,.4);color:var(--grn)}
+.toast.hide{opacity:0}
+.spin{width:20px;height:20px;border:2px solid var(--bdr2);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:rgba(245,101,101,.08);border:1px solid rgba(245,101,101,.2);border-radius:8px;padding:12px;color:var(--red);font-size:12px;margin-bottom:12px}
+/* AI PANEL */
+.ai-panel{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.ai-panel-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ai-badge{font-size:10px;padding:2px 9px;border-radius:4px;border:1px solid}
+.ptabs{display:flex;gap:5px;margin-bottom:8px}
+.ptab{padding:5px 12px;border-radius:8px;border:1px solid var(--bdr2);font-size:12px;cursor:pointer;color:var(--txt2);background:transparent;transition:all .15s}
+.ptab.on{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-bottom:6px}
+.mc{background:var(--bg);border:1px solid var(--bdr2);border-radius:8px;padding:8px 10px;cursor:pointer;transition:all .15s}
+.mc.free{border-color:rgba(61,219,160,.2)}
+.mc.on{border-color:var(--acc);background:var(--aglow)}
+.mc.free.on{border-color:var(--grn);background:rgba(61,219,160,.07)}
+.mc-name{font-size:11px;font-weight:600;margin-bottom:1px}
+.mc-id{font-size:9px;color:var(--txt3);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-tag{font-size:9px;padding:1px 5px;border-radius:3px;display:inline-block;margin-top:3px}
+.tag-free{background:rgba(61,219,160,.12);color:var(--grn)}
+.tag-paid{background:rgba(245,166,35,.1);color:var(--acc2)}
+.tag-claude{background:rgba(168,157,255,.1);color:var(--pur)}
+.ai-key-row{display:flex;gap:7px;margin-bottom:7px;flex-wrap:wrap}
+.ai-key-row input{flex:1;min-width:150px}
+.ai-sec-lbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;margin-top:5px}
+.ai-status{font-size:11px;font-family:monospace;margin-top:4px}
+/* CONN ROW */
+.conn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:12px 15px}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-grn{background:var(--grn)}.dot-red{background:var(--red)}.dot-amb{background:var(--acc)}
+.conn-status{font-size:12px;color:var(--txt3);flex:1}
+/* OVERVIEW STATS */
+.ov-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.ov-stat{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:14px;text-align:center}
+.ov-stat-n{font-size:24px;font-weight:700;font-family:monospace}
+.ov-stat-l{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-top:4px}
+/* PIPELINE STAGES */
+.stage-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:14px}
+.stage{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:13px;text-align:center}
+.stage-lbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.stage-n{font-size:26px;font-weight:700;font-family:monospace}
+.s1{color:var(--txt2)}.s2{color:var(--blue)}.s3{color:var(--acc2)}.s4{color:var(--acc)}.s5{color:var(--grn)}
+/* CHANNEL SPLIT */
+.ch-split{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.ch-stat{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:12px;text-align:center}
+.ch-stat-n{font-size:22px;font-weight:700;font-family:monospace}
+.ch-stat-l{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+/* DETAIL PANEL */
+.detail-panel{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:17px;margin-bottom:13px}
+.detail-hdr{display:flex;align-items:center;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+.detail-name{font-size:15px;font-weight:700;flex:1}
+.btn-sm{background:transparent;border:1px solid var(--bdr2);border-radius:7px;padding:6px 13px;font-size:12px;cursor:pointer;color:var(--txt2)}
+.btn-sm:hover{background:var(--sur2)}
+.btn-sm.red{border-color:rgba(245,101,101,.3);color:var(--red)}
+.btn-sm.grn{border-color:rgba(61,219,160,.3);color:var(--grn)}
+.rate-row{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+.rate-item{text-align:center}
+.rate-n{font-size:20px;font-weight:700;font-family:monospace;color:var(--acc2)}
+.rate-l{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
+.progress-bar{height:4px;background:var(--bdr);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--acc);border-radius:2px;transition:width .5s}
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--bdr)}
+.tab{padding:10px 17px;font-size:13px;cursor:pointer;color:var(--txt2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab.on{color:var(--acc2);border-bottom-color:var(--acc)}
+.pane{display:none}.pane.on{display:block}
+/* CAMP LIST */
+.camp-list{display:flex;flex-direction:column;gap:7px}
+.camp-row{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:12px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s}
+.camp-row:hover,.camp-row.active{border-color:var(--acc)}
+.camp-name{font-size:14px;font-weight:600;flex:1}
+.camp-meta{font-size:11px;color:var(--txt3)}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;border:1px solid}
+.badge-grn{background:rgba(61,219,160,.1);color:var(--grn);border-color:rgba(61,219,160,.2)}
+.badge-acc{background:rgba(245,166,35,.1);color:var(--acc2);border-color:rgba(245,166,35,.2)}
+.badge-red{background:rgba(245,101,101,.1);color:var(--red);border-color:rgba(245,101,101,.2)}
+.badge-gray{background:rgba(255,255,255,.05);color:var(--txt3);border-color:var(--bdr)}
+/* MESSAGES */
+.msg-list{display:flex;flex-direction:column;gap:6px}
+.msg-row{background:var(--sur);border:1px solid var(--bdr);border-radius:9px;padding:11px 13px}
+.msg-top{display:flex;align-items:center;gap:9px;margin-bottom:5px;flex-wrap:wrap}
+.msg-name{font-size:13px;font-weight:600;flex:1}
+.msg-time{font-size:10px;color:var(--txt3);font-family:monospace}
+.msg-ch{font-size:9px;padding:1px 6px;border-radius:3px;display:inline-block}
+.ch-em{background:rgba(96,165,250,.1);color:var(--blue)}
+.ch-wa{background:rgba(61,219,160,.1);color:var(--grn)}
+.ch-sm{background:rgba(168,157,255,.1);color:var(--pur)}
+.msg-reply{margin-top:7px;padding:7px 10px;background:rgba(61,219,160,.05);border-left:3px solid var(--grn);font-size:12px;color:var(--txt2);line-height:1.5}
+/* MEETINGS */
+.meeting-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.meet-card{background:var(--sur);border:2px solid var(--grn);border-radius:12px;padding:15px}
+.meet-av{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:9px;background:rgba(245,166,35,.15);color:var(--acc2)}
+.meet-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.meet-title{font-size:12px;color:var(--txt2);margin-bottom:6px}
+.meet-detail{font-size:11px;color:var(--txt3);margin-bottom:4px}
+.meet-reply{font-size:12px;color:var(--txt2);font-style:italic;padding:7px;background:var(--bg);border-radius:6px;line-height:1.5;margin-top:6px}
+.meet-time{font-size:11px;color:var(--grn);margin-top:7px;font-family:monospace}
+.meet-actions{display:flex;gap:6px;margin-top:8px}
+.meet-action{font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--bdr2);color:var(--txt2);background:transparent;text-decoration:none;display:inline-block}
+.meet-action:hover{background:var(--sur2)}
+.meet-action.grn{border-color:rgba(61,219,160,.3);color:var(--grn)}
+/* OVERVIEW SEGMENTS */
+.seg-overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px}
+.seg-ov{background:var(--sur);border:1px solid var(--bdr);border-radius:9px;padding:11px 13px;cursor:pointer;transition:border-color .15s}
+.seg-ov:hover{border-color:var(--bdr2)}
+.seg-ov-n{font-size:20px;font-weight:700;font-family:monospace;color:var(--acc2)}
+.seg-ov-l{font-size:11px;color:var(--txt3);margin-top:2px}
+/* MISC */
+.empty{text-align:center;padding:40px;color:var(--txt3);font-size:13px}
+.section-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+@media(max-width:600px){.ov-stats{grid-template-columns:repeat(2,1fr)}.stage-grid{grid-template-columns:repeat(3,1fr)}.ch-split{grid-template-columns:repeat(3,1fr)}.conn-row{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+  <div class="logo">
+    <div class="lmark">J</div>
+    <div><div class="ltxt">Jain Contacts</div><div class="lsub">Campaign Dashboard v2</div></div>
+  </div>
+  <div class="nav-pills">
+    <a class="npill" href="jain_search.html">Search</a>
+    <a class="npill" href="jain_campaign_v2.html">Launch</a>
+    <a class="npill active" href="#">Dashboard</a>
+  </div>
+</div>
+
+<div id="err-box" class="err" style="display:none"></div>
+
+<div class="conn-row">
+  <div class="status-dot dot-red" id="conn-dot"></div>
+  <span class="conn-status" id="conn-status">Not connected</span>
+  <input id="engine-url-inp" placeholder="http://localhost:5001" style="flex:1;min-width:180px;max-width:260px"/>
+  <button class="cbtn" onclick="connectEngine()">Connect</button>
+  <button class="cbtn-sec" onclick="connectEngine()">Refresh</button>
+</div>
+
+
+<div class="ai-panel">
+  <div class="ai-panel-hdr">
+    <span style="font-size:13px;font-weight:600">AI Model</span>
+    <span class="ai-badge" id="ai-active-badge" style="background:rgba(61,219,160,.1);color:var(--grn);border-color:rgba(61,219,160,.3)">Auto [FREE]</span>
+  </div>
+  <div class="ptabs">
+    <button class="ptab on" id="ptab-or" onclick="setProvider('openrouter')">OpenRouter</button>
+    <button class="ptab" id="ptab-an" onclick="setProvider('anthropic')">Anthropic</button>
+  </div>
+  <div id="ai-or-sec">
+    <div class="ai-key-row">
+      <input id="or-key-inp" type="password" placeholder="OpenRouter key: sk-or-v1-..."/>
+      <input id="ai-engine-url-inp" placeholder="http://localhost:5001" style="max-width:200px"/>
+      <button class="cbtn" onclick="applyAiConfig()">Apply</button>
+    </div>
+    <div class="ai-sec-lbl">Free models</div>
+    <div class="mgrid" id="ai-free-grid"></div>
+    <div class="ai-sec-lbl">Paid</div>
+    <div class="mgrid" id="ai-paid-grid"></div>
+  </div>
+  <div id="ai-an-sec" style="display:none">
+    <div class="ai-key-row">
+      <input id="an-key-inp" type="password" placeholder="sk-ant-..."/>
+      <input placeholder="http://localhost:5001" style="max-width:200px"/>
+      <button class="cbtn" onclick="applyAiConfig()">Apply</button>
+    </div>
+    <div class="mgrid" id="ai-claude-grid"></div>
+  </div>
+  <div class="ai-status" id="ai-status-line"></div>
+</div>
+
+
+<!-- DATABASE OVERVIEW -->
+<div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Database overview</div>
+<div class="ov-stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-total" style="color:var(--txt2)">-</div><div class="ov-stat-l">Total contacts</div></div>
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-email" style="color:var(--blue)">-</div><div class="ov-stat-l">With email</div></div>
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-mobile" style="color:var(--grn)">-</div><div class="ov-stat-l">With mobile</div></div>
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-prof" style="color:var(--acc2)">-</div><div class="ov-stat-l">Professionals</div></div>
+</div>
+<div class="ov-stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-senior" style="color:var(--pur)">-</div><div class="ov-stat-l">Senior</div></div>
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-earners" style="color:var(--acc)">-</div><div class="ov-stat-l">10+ lacs</div></div>
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-cities" style="color:var(--blue)">-</div><div class="ov-stat-l">Cities</div></div>
+  <div class="ov-stat"><div class="ov-stat-n" id="ov-score" style="color:var(--grn)">-</div><div class="ov-stat-l">Avg score</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="switchTab('overview')">Overview</div>
+  <div class="tab" onclick="switchTab('messages')">Messages</div>
+  <div class="tab" onclick="switchTab('meetings')">Meetings</div>
+  <div class="tab" onclick="switchTab('campaigns')">All Campaigns</div>
+</div>
+
+<!-- OVERVIEW PANE -->
+<div class="pane on" id="pane-overview">
+  <div class="empty" id="ov-loading" style="display:block">Connect engine above to see campaign data</div>
+  <div id="ov-content" style="display:none">
+    <div class="stage-grid" id="stages"></div>
+    <div class="ch-split">
+      <div class="ch-stat"><div class="ch-stat-n" id="ch-email-n" style="color:var(--blue)">0</div><div class="ch-stat-l">Email sent</div></div>
+      <div class="ch-stat"><div class="ch-stat-n" id="ch-wa-n" style="color:var(--grn)">0</div><div class="ch-stat-l">WhatsApp</div></div>
+      <div class="ch-stat"><div class="ch-stat-n" id="ch-sms-n" style="color:var(--pur)">0</div><div class="ch-stat-l">SMS</div></div>
+    </div>
+    <div class="detail-panel" id="active-panel" style="display:none">
+      <div class="detail-hdr">
+        <div>
+          <div class="detail-name" id="active-name"></div>
+          <div style="font-size:11px;color:var(--txt3);margin-top:2px" id="active-seg"></div>
+          <div style="font-size:11px;color:var(--txt3);margin-top:2px" id="active-meta"></div>
+        </div>
+        <button class="btn-sm red" id="toggle-btn" onclick="toggleCamp()">Pause</button>
+        <button class="btn-sm" onclick="switchTab('messages')">Messages</button>
+        <button class="btn-sm" onclick="switchTab('meetings')">Meetings</button>
+      </div>
+      <div class="rate-row" id="rate-row"></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MESSAGES PANE -->
+<div class="pane" id="pane-messages">
+  <div class="section-hdr"><span>Messages log</span><span>Last 60 messages</span></div>
+  <div class="empty" id="msg-loading" style="display:none"><span class="spin"></span> Loading...</div>
+  <div class="msg-list" id="msg-list" style="display:none"></div>
+</div>
+
+<!-- MEETINGS PANE -->
+<div class="pane" id="pane-meetings">
+  <div style="font-size:12px;color:var(--txt3);margin-bottom:12px" id="meet-hdr"></div>
+  <div class="empty" id="meet-loading">Select a campaign to see meetings</div>
+  <div class="meeting-grid" id="meeting-grid"></div>
+</div>
+
+<!-- CAMPAIGNS PANE -->
+<div class="pane" id="pane-campaigns">
+  <div class="empty" id="camp-loading"><span class="spin"></span> Loading...</div>
+  <div class="camp-list" id="camp-list" style="display:none"></div>
+</div>
+
+</div>
+<div class="toast hide" id="toast"></div>
+<script>
+var AI_CFG={provider:'openrouter',model:'openrouter/auto',orKey:'',anKey:''};
+var FREE_MODELS=[
+  {name:'Auto (best free)', id:'openrouter/auto',                           note:'Recommended'},
+  {name:'Llama 3.3 70B',    id:'meta-llama/llama-3.3-70b-instruct:free',    note:'Best quality'},
+  {name:'Llama 3.1 8B',     id:'meta-llama/llama-3.1-8b-instruct:free',     note:'Fast'},
+  {name:'Gemma 3 27B',      id:'google/gemma-3-27b-it:free',                note:'Google'},
+  {name:'DeepSeek R1',      id:'deepseek/deepseek-r1:free',                 note:'Reasoning'},
+];
+var PAID_MODELS=[
+  {name:'Mixtral 8x7B', id:'mistralai/mixtral-8x7b-instruct', note:'~$0.0006/1K'},
+  {name:'GPT-4o Mini',  id:'openai/gpt-4o-mini',              note:'~$0.00015/1K'},
+];
+var CLAUDE_MODELS=[
+  {name:'Claude Haiku',  id:'claude-haiku-4-5-20251001', note:'Fastest'},
+  {name:'Claude Sonnet', id:'claude-sonnet-4-6',         note:'Best quality'},
+];
+function renderAiModels(){
+  function card(m,type){
+    return '<div class="mc '+(type==='free'?'free':'')+(AI_CFG.model===m.id?' on':'')+'" onclick="pickModel(\''+m.id+'\')">'+
+      '<div class="mc-name">'+m.name+'</div><div class="mc-id">'+m.id+'</div>'+
+      '<span class="mc-tag tag-'+type+'">'+type.toUpperCase()+'</span></div>';
+  }
+  var fg=document.getElementById('ai-free-grid');
+  var pg=document.getElementById('ai-paid-grid');
+  var cg=document.getElementById('ai-claude-grid');
+  if(fg)fg.innerHTML=FREE_MODELS.map(function(m){return card(m,'free')}).join('');
+  if(pg)pg.innerHTML=PAID_MODELS.map(function(m){return card(m,'paid')}).join('');
+  if(cg)cg.innerHTML=CLAUDE_MODELS.map(function(m){return card(m,'claude')}).join('');
+}
+function setProvider(p){
+  AI_CFG.provider=p;
+  document.getElementById('ptab-or').classList.toggle('on',p==='openrouter');
+  document.getElementById('ptab-an').classList.toggle('on',p==='anthropic');
+  document.getElementById('ai-or-sec').style.display=p==='openrouter'?'block':'none';
+  document.getElementById('ai-an-sec').style.display=p==='anthropic'?'block':'none';
+  if(p==='openrouter')AI_CFG.model=FREE_MODELS[0].id;
+  if(p==='anthropic')AI_CFG.model=CLAUDE_MODELS[0].id;
+  renderAiModels();updateAiBadge();
+}
+function pickModel(id){AI_CFG.model=id;renderAiModels();updateAiBadge();}
+function updateAiBadge(){
+  var badge=document.getElementById('ai-active-badge');if(!badge)return;
+  var all=FREE_MODELS.concat(PAID_MODELS).concat(CLAUDE_MODELS);
+  var found=all.find(function(m){return m.id===AI_CFG.model});
+  var isFree=FREE_MODELS.some(function(m){return m.id===AI_CFG.model});
+  badge.textContent=(found?found.name:AI_CFG.model.split('/').pop())+(isFree?' [FREE]':'');
+  badge.style.background=isFree?'rgba(61,219,160,.1)':'rgba(245,166,35,.1)';
+  badge.style.color=isFree?'var(--grn)':'var(--acc2)';
+  badge.style.borderColor=isFree?'rgba(61,219,160,.3)':'rgba(245,166,35,.3)';
+}
+async function applyAiConfig(){
+  var ok=(document.getElementById('or-key-inp')||{value:''}).value.trim();
+  var ak=(document.getElementById('an-key-inp')||{value:''}).value.trim();
+  if(ok)AI_CFG.orKey=ok;if(ak)AI_CFG.anKey=ak;
+  localStorage.setItem('jain_ai_provider',AI_CFG.provider);
+  localStorage.setItem('jain_ai_model',AI_CFG.model);
+  if(ok)localStorage.setItem('jain_or_key',ok);
+  if(ak)localStorage.setItem('jain_an_key',ak);
+  updateAiBadge();
+  var sl=document.getElementById('ai-status-line');if(sl)sl.textContent='Saving...';
+  var eng=getEngineUrl();
+  try{
+    var r=await fetch(eng+'/config',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({provider:AI_CFG.provider,model:AI_CFG.model,or_key:AI_CFG.orKey||ok,an_key:AI_CFG.anKey||ak})});
+    var d=await r.json();
+    if(sl){sl.textContent='Active: '+d.provider+' / '+d.model;sl.style.color='var(--grn)'}
+    showToast('AI: '+d.model,'grn');
+  }catch(e){if(sl){sl.textContent='Saved locally';sl.style.color='var(--acc)'}}
+}
+function restoreAiConfig(){
+  var p=localStorage.getItem('jain_ai_provider');var m=localStorage.getItem('jain_ai_model');
+  var ok=localStorage.getItem('jain_or_key');var ak=localStorage.getItem('jain_an_key');
+  if(p)AI_CFG.provider=p;if(m)AI_CFG.model=m;
+  if(ok){AI_CFG.orKey=ok;var el=document.getElementById('or-key-inp');if(el)el.value=ok}
+  if(ak){AI_CFG.anKey=ak;var el=document.getElementById('an-key-inp');if(el)el.value=ak}
+  if(p)setProvider(p);else renderAiModels();updateAiBadge();
+}
+function getEngineUrl(){
+  var connEl=document.getElementById('engine-url-inp');
+  var url=(connEl&&connEl.value.trim())||localStorage.getItem('jain_engine')||'http://localhost:5001';
+  localStorage.setItem('jain_engine',url.replace(/\/$/,''));
+  return url.replace(/\/$/,'');
+}
+function showToast(m,c){var t=document.getElementById('toast');t.textContent=m;t.className='toast'+(c?' '+c:'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.add('hide')},2500)}
+
+var activeCampId=null;var refreshTimer=null;
+var AVC=[['#3d1a00','#ffc96b'],['#0a3d2e','#3ddba0'],['#1a0e3d','#a89dff'],['#1a2e3d','#7ec8f0'],['#2e3d1a','#a8d060']];
+function gc(n){var h=0;for(var i=0;i<(n||'J').length;i++)h=(h*31+(n||'J').charCodeAt(i))%5;return AVC[h]}
+function ini(n){if(!n)return'J';var p=n.trim().split(/\s+/);return(p[0][0]+(p[1]?p[1][0]:'')).toUpperCase()}
+
+async function api(path,method,body){
+  var url=getEngineUrl()+path;
+  var opts={method:method||'GET',headers:{'Content-Type':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  var r=await fetch(url,opts);
+  if(!r.ok){var t=await r.text();throw new Error(r.status+': '+t.slice(0,200))}
+  return r.json();
+}
+
+async function connectEngine(){
+  var url=(document.getElementById('engine-url-inp').value||'').trim().replace(/\/$/,'');
+  if(!url){showToast('Enter engine URL','');return}
+  localStorage.setItem('jain_engine',url);
+  try{
+    var h=await api('/health');
+    document.getElementById('conn-dot').className='status-dot dot-grn';
+    document.getElementById('conn-status').textContent=
+      'Connected | v2 | AI: '+h.ai_model+' | SMTP: '+(h.smtp?'OK':'off')+' | Segments: '+h.segments.length;
+    var sl=document.getElementById('ai-status-line');
+    if(sl){sl.textContent='Engine: '+h.ai_provider+' / '+h.ai_model;sl.style.color='var(--grn)'}
+    hideErr();
+    await loadOverviewStats();
+    await loadCampaigns();
+    if(activeCampId)await refreshStats();
+    if(refreshTimer)clearInterval(refreshTimer);
+    refreshTimer=setInterval(function(){if(activeCampId)refreshStats()},7000);
+  }catch(e){
+    document.getElementById('conn-dot').className='status-dot dot-red';
+    document.getElementById('conn-status').textContent='Cannot connect - run: python jain_engine_v2.py';
+    showErr('Engine not reachable at '+getEngineUrl());
+  }
+}
+
+async function loadOverviewStats(){
+  try{
+    var d=await api('/stats/overview');
+    document.getElementById('ov-total').textContent=(d.total||0).toLocaleString();
+    document.getElementById('ov-email').textContent=(d.with_email||0).toLocaleString();
+    document.getElementById('ov-mobile').textContent=(d.with_mobile||0).toLocaleString();
+    document.getElementById('ov-prof').textContent=(d.professionals||0).toLocaleString();
+    document.getElementById('ov-senior').textContent=(d.senior||0).toLocaleString();
+    document.getElementById('ov-earners').textContent=(d.high_earners||0).toLocaleString();
+    document.getElementById('ov-cities').textContent=(d.unique_cities||0);
+    document.getElementById('ov-score').textContent=(d.avg_completeness||0)+'%';
+  }catch(e){}
+}
+
+async function loadCampaigns(){
+  try{
+    var camps=await api('/campaigns');
+    renderCampList(camps);
+    var active=camps.find(function(c){return c.status==='active'});
+    if(active&&!activeCampId)selectCamp(active.id,active.name,active);
+  }catch(e){showErr(e.message)}
+}
+
+function renderCampList(camps){
+  var el=document.getElementById('camp-list');
+  var ld=document.getElementById('camp-loading');
+  ld.style.display='none';el.style.display='flex';
+  if(!camps.length){
+    el.innerHTML='<div class="empty">No campaigns yet. <a href="jain_campaign_v2.html" style="color:var(--acc2)">Launch one</a></div>';
+    return;
+  }
+  el.innerHTML=camps.map(function(c){
+    var bc=c.status==='active'?'badge-grn':c.status==='completed'?'badge-acc':c.status==='paused'?'badge-red':'badge-gray';
+    var ch=c.channel||'email';
+    var chTag=ch==='email'?'<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(96,165,250,.1);color:var(--blue)">EMAIL</span>':
+              ch==='whatsapp'?'<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(61,219,160,.1);color:var(--grn)">WA</span>':
+              ch==='multi'?'<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(245,166,35,.1);color:var(--acc2)">MULTI</span>':
+              '<span style="font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(168,157,255,.1);color:var(--pur)">SMS</span>';
+    return '<div class="camp-row'+(c.id===activeCampId?' active':'')+'" id="crow-'+c.id+'" onclick="selectCamp(\''+c.id+'\',\''+c.name.replace(/'/g,"\'")+'\','+JSON.stringify(c).replace(/\/g,'\\\\').replace(/'/g,"\'")+')">'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">'+
+          '<div class="camp-name">'+c.name+'</div>'+chTag+
+        '</div>'+
+        '<div class="camp-meta">'+c.daily_limit+'/day &middot; seg: '+(c.segment_id||'-')+' &middot; '+(c.starts_at||'').slice(0,10)+'</div>'+
+      '</div>'+
+      '<span class="badge '+bc+'">'+c.status+'</span></div>'
+  }).join('');
+}
+
+function selectCamp(id,name,data){
+  activeCampId=id;
+  document.querySelectorAll('.camp-row').forEach(function(r){r.classList.remove('active')});
+  var row=document.getElementById('crow-'+id);if(row)row.classList.add('active');
+  document.getElementById('active-name').textContent=name;
+  var seg=data&&data.segment_id?'Segment: '+data.segment_id:'';
+  document.getElementById('active-seg').textContent=seg;
+  document.getElementById('active-panel').style.display='block';
+  document.getElementById('ov-loading').style.display='none';
+  document.getElementById('ov-content').style.display='block';
+  var running=data&&data.status==='active';
+  document.getElementById('toggle-btn').textContent=running?'Pause':'Resume';
+  document.getElementById('toggle-btn').className='btn-sm '+(running?'red':'grn');
+  refreshStats();loadMessages();loadMeetings();
+}
+
+async function refreshStats(){
+  if(!activeCampId)return;
+  try{
+    var s=await api('/campaign/'+activeCampId+'/stats');
+    // pipeline
+    document.getElementById('stages').innerHTML=
+      '<div class="stage"><div class="stage-lbl">Total</div><div class="stage-n s1">'+(s.total||0).toLocaleString()+'</div></div>'+
+      '<div class="stage"><div class="stage-lbl">Sent</div><div class="stage-n s2">'+(s.sent||0).toLocaleString()+'</div></div>'+
+      '<div class="stage"><div class="stage-lbl">Replied</div><div class="stage-n s3">'+(s.replied||0).toLocaleString()+'</div></div>'+
+      '<div class="stage"><div class="stage-lbl">Interested</div><div class="stage-n s4">'+(s.interested||0).toLocaleString()+'</div></div>'+
+      '<div class="stage"><div class="stage-lbl">Meetings</div><div class="stage-n s5">'+(s.meetings||0).toLocaleString()+'</div></div>';
+    // channel split
+    document.getElementById('ch-email-n').textContent=(s.email||0).toLocaleString();
+    document.getElementById('ch-wa-n').textContent=(s.whatsapp||0).toLocaleString();
+    document.getElementById('ch-sms-n').textContent=(s.sms||0).toLocaleString();
+    // progress
+    var pct=s.total?Math.round(((s.sent||0)/s.total)*100):0;
+    document.getElementById('prog-fill').style.width=pct+'%';
+    document.getElementById('active-meta').textContent='Sent '+s.sent+' of '+s.total+' ('+pct+'%) | Running: '+(s.running?'yes':'no');
+    var rr=s.sent>0?Math.round(((s.replied||0)/s.sent)*100):0;
+    document.getElementById('rate-row').innerHTML=
+      '<div class="rate-item"><div class="rate-n">'+rr+'%</div><div class="rate-l">Reply rate</div></div>'+
+      '<div class="rate-item"><div class="rate-n">'+(s.interested||0)+'</div><div class="rate-l">Interested</div></div>'+
+      '<div class="rate-item"><div class="rate-n">'+(s.meetings||0)+'</div><div class="rate-l">Meetings</div></div>'+
+      '<div class="rate-item"><div class="rate-n">'+(s.failed||0)+'</div><div class="rate-l">Failed</div></div>'+
+      '<div class="rate-item"><div class="rate-n">'+(s.bounced||0)+'</div><div class="rate-l">Bounced</div></div>';
+  }catch(e){}
+}
+
+async function loadMessages(){
+  if(!activeCampId)return;
+  var ld=document.getElementById('msg-loading');var list=document.getElementById('msg-list');
+  ld.style.display='flex';list.style.display='none';
+  try{
+    var msgs=await api('/campaign/'+activeCampId+'/messages');
+    ld.style.display='none';list.style.display='flex';
+    if(!msgs.length){list.innerHTML='<div class="empty">No messages yet</div>';return}
+    list.innerHTML=msgs.slice(0,60).map(function(m){
+      var c=m.jain_contacts||{};var col=gc(c.name||'');
+      var bc=m.status==='sent'?'badge-acc':m.status==='replied'?'badge-grn':m.status==='failed'?'badge-red':'badge-gray';
+      var chTag=m.channel==='email'?'<span class="msg-ch ch-em">EMAIL</span>':
+                m.channel==='whatsapp'?'<span class="msg-ch ch-wa">WA</span>':
+                '<span class="msg-ch ch-sm">SMS</span>';
+      var email=c.email||c.email_contact||'';
+      return '<div class="msg-row">'+
+        '<div class="msg-top">'+
+          '<div style="width:30px;height:30px;border-radius:7px;background:'+col[0]+';color:'+col[1]+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">'+ini(c.name)+'</div>'+
+          '<div style="flex:1;min-width:0">'+
+            '<div class="msg-name">'+(c.name||'-')+'</div>'+
+            '<div style="font-size:11px;color:var(--txt3)">'+
+              (c.city||'')+(c.company?' &middot; '+c.company:'')+(c.level?' &middot; '+c.level.split(' - ')[0]:'')+(c.salary_raw?' &middot; '+c.salary_raw:'')+
+            '</div>'+
+          '</div>'+
+          chTag+'<span class="badge '+bc+'">'+m.status+'</span>'+
+          '<span class="msg-time">'+(m.sent_at||'').slice(0,16).replace('T',' ')+'</span>'+
+        '</div>'+
+        (m.subject?'<div style="font-size:12px;color:var(--txt2)"><strong>Subj:</strong> '+m.subject+'</div>':'')+
+        (m.ai_model?'<div style="font-size:10px;color:var(--txt3);margin-top:2px">model: '+m.ai_model+'</div>':'')+
+        (m.error_msg?'<div style="font-size:10px;color:var(--red);margin-top:2px">error: '+m.error_msg+'</div>':'')+
+        (m.reply_body?'<div class="msg-reply"><strong>Reply:</strong> '+m.reply_body.slice(0,220)+'</div>':'')+
+      '</div>'
+    }).join('');
+  }catch(e){ld.innerHTML='<div class="empty">Error: '+e.message+'</div>'}
+}
+
+async function loadMeetings(){
+  if(!activeCampId)return;
+  var ld=document.getElementById('meet-loading');var grid=document.getElementById('meeting-grid');
+  ld.style.display='block';grid.innerHTML='';
+  try{
+    var ms=await api('/campaign/'+activeCampId+'/meetings');
+    ld.style.display='none';
+    if(!ms.length){
+      grid.innerHTML='<div class="empty" style="grid-column:1/-1">No meetings yet - AI agent working...</div>';
+      document.getElementById('meet-hdr').textContent='';return;
+    }
+    document.getElementById('meet-hdr').textContent=ms.length+' meeting'+(ms.length===1?'':'s')+' booked - your only job is to attend';
+    grid.innerHTML=ms.map(function(m){
+      var c=m.jain_contacts||{};var col=gc(c.name||'');
+      var email=c.email||c.email_contact||'';
+      var salStr=c.salary_raw?'<div class="meet-detail">Salary: '+c.salary_raw+'</div>':'';
+      var levelStr=c.level?'<div class="meet-detail">Level: '+c.level.split(' - ')[0]+'</div>':'';
+      return '<div class="meet-card">'+
+        '<div class="meet-av" style="background:'+col[0]+';color:'+col[1]+'">'+ini(c.name)+'</div>'+
+        '<div class="meet-name">'+(c.name||'-')+'</div>'+
+        '<div class="meet-title">'+(c.city||'')+(c.company?' &middot; '+c.company:'')+'</div>'+
+        levelStr+salStr+
+        (m.reply_body?'<div class="meet-reply">"'+m.reply_body.slice(0,200)+'"</div>':'')+
+        '<div class="meet-time">Replied: '+(m.replied_at||'').slice(0,16).replace('T',' ')+'</div>'+
+        '<div class="meet-actions">'+
+          (email?'<a href="mailto:'+email+'" class="meet-action grn">Email</a>':'')+
+          (c.mobile?'<a href="tel:+91'+c.mobile+'" class="meet-action">Call</a>':'')+
+          (c.mobile?'<a href="https://wa.me/91'+c.mobile+'" class="meet-action" target="_blank">WhatsApp</a>':'')+
+        '</div>'+
+      '</div>'
+    }).join('');
+  }catch(e){ld.innerHTML='<div class="empty">Error: '+e.message+'</div>'}
+}
+
+async function toggleCamp(){
+  if(!activeCampId)return;
+  var btn=document.getElementById('toggle-btn');
+  var isPaused=btn.textContent==='Resume';
+  try{
+    if(isPaused){
+      await api('/campaign/'+activeCampId+'/resume','POST',{});
+      btn.textContent='Pause';btn.className='btn-sm red';showToast('Resumed','grn');
+    }else{
+      await api('/campaign/'+activeCampId+'/stop','POST',{});
+      btn.textContent='Resume';btn.className='btn-sm grn';showToast('Paused','');
+    }
+    await loadCampaigns();
+  }catch(e){showToast('Error: '+e.message,'')}
+}
+
+function switchTab(t){
+  var names=['overview','messages','meetings','campaigns'];
+  document.querySelectorAll('.tab').forEach(function(el,i){el.classList.toggle('on',names[i]===t)});
+  document.querySelectorAll('.pane').forEach(function(el,i){el.classList.toggle('on','pane-'+names[i]==='pane-'+t)});
+  if(t==='messages')loadMessages();
+  if(t==='meetings')loadMeetings();
+  if(t==='campaigns')loadCampaigns();
+}
+
+function showErr(m){var b=document.getElementById('err-box');b.textContent=m;b.style.display='block'}
+function hideErr(){document.getElementById('err-box').style.display='none'}
+
+window.addEventListener('load',function(){
+  restoreAiConfig();
+  var engUrl=localStorage.getItem('jain_engine');
+  if(engUrl){
+    var connInp=document.getElementById('engine-url-inp');
+    if(connInp)connInp.value=engUrl;
+    connectEngine();
+  }
+});
+</script>
+</body>
+</html>
